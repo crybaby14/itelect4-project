@@ -1,10 +1,18 @@
 import "./App.css";
+import { useState, useEffect, useRef } from "react";
 
 import UserCard from "./components/UserCard";
 import CourseCard from "./components/CourseCard";
 import SubmissionBadge from "./components/SubmissionBadge";
 
 import type { User, Course, Submission } from "./types";
+
+import useToggle from "./hooks/useToggle";
+import usePrevious from "./hooks/usePrevious";
+
+// ======================
+// Mock Data (GT1)
+// ======================
 
 const user: User = {
   id: 1,
@@ -30,23 +38,111 @@ const submission: Submission = {
 };
 
 function App() {
-  const handleSelectUser = (selectedUser: User) => {
-    alert(`Selected: ${selectedUser.name}`);
+  // ======================
+  // useState
+  // ======================
+
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  // ======================
+  // useRef
+  // ======================
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // ======================
+  // Custom Hooks
+  // ======================
+
+  const [showDetails, toggleDetails] = useToggle(false);
+  const previousSearch = usePrevious(searchTerm);
+
+  // ======================
+  // useEffect
+  // ======================
+
+  useEffect(() => {
+    setTimeout(() => {
+      setCourses([course]);
+      setIsLoading(false);
+
+      // Focus the search box after loading
+      searchInputRef.current?.focus();
+    }, 500);
+  }, []);
+
+  // ======================
+  // Typed onChange
+  // ======================
+
+  const handleSearchChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ): void => {
+    setSearchTerm(e.target.value);
   };
+
+  // ======================
+  // Filter Courses
+  // ======================
+
+  const filteredCourses = courses.filter((course) =>
+    course.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  if (isLoading) {
+    return <h2>Loading...</h2>;
+  }
 
   return (
     <div>
       <h1>Student Management System</h1>
 
-      <UserCard user={user} onSelect={handleSelectUser} />
+      <input
+        ref={searchInputRef}
+        type="text"
+        placeholder="Search Course..."
+        value={searchTerm}
+        onChange={handleSearchChange}
+      />
+
+      {previousSearch &&
+        previousSearch !== searchTerm && (
+          <p>Previous Search: {previousSearch}</p>
+        )}
 
       <hr />
 
-      <CourseCard course={course} />
+      <UserCard user={user} onSelect={setSelectedUser} />
 
-      <hr />
+      {selectedUser && (
+        <p>
+          <strong>Selected User:</strong> {selectedUser.name}
+        </p>
+      )}
 
-      <SubmissionBadge submission={submission} />
+      <button onClick={toggleDetails}>
+        {showDetails ? "Hide Details" : "Show Details"}
+      </button>
+
+      {showDetails && (
+        <>
+          <hr />
+
+          {filteredCourses.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+            />
+          ))}
+
+          <hr />
+
+          <SubmissionBadge submission={submission} />
+        </>
+      )}
     </div>
   );
 }
