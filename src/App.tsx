@@ -1,5 +1,5 @@
-import "./App.css";
 import { useState, useEffect, useRef } from "react";
+import "./App.css";
 
 import UserCard from "./components/UserCard";
 import CourseCard from "./components/CourseCard";
@@ -10,139 +10,150 @@ import type { User, Course, Submission } from "./types";
 import useToggle from "./hooks/useToggle";
 import usePrevious from "./hooks/usePrevious";
 
-// ======================
-// Mock Data (GT1)
-// ======================
-
-const user: User = {
-  id: 1,
-  name: "Juan Dela Cruz",
-  email: "juan@example.com",
-  role: "student",
-  isActive: true,
-  score: 95,
-};
-
-const course: Course = {
-  id: 1,
-  name: "ITELECT4",
-  units: 3,
-  semester: "1st Semester AY 2026-2027",
-};
-
-const submission: Submission = {
-  id: 1,
-  userId: 1,
-  courseId: 1,
-  submittedAt: new Date(),
-};
-
 function App() {
-  // ======================
-  // useState
-  // ======================
+  // Loading & Error State
+  const [loading, setLoading] = useState(true);
+  const [error] = useState("");
 
+  // Search
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Selected User
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [searchTerm, setSearchTerm] = useState<string>("");
 
-  // ======================
-  // useRef
-  // ======================
+  // Mock Data
+  const [user, setUser] = useState<User | null>(null);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [submission, setSubmission] = useState<Submission | null>(null);
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // ======================
   // Custom Hooks
-  // ======================
-
-  const [showDetails, toggleDetails] = useToggle(false);
+  const [darkMode, toggleDarkMode] = useToggle(false);
   const previousSearch = usePrevious(searchTerm);
 
-  // ======================
-  // useEffect
-  // ======================
+  // useRef
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setTimeout(() => {
-      setCourses([course]);
-      setIsLoading(false);
+    document.documentElement.classList.toggle("dark", darkMode);
+  }, [darkMode]);
 
-      // Focus the search box after loading
-      searchInputRef.current?.focus();
-    }, 500);
+  useEffect(() => {
+    inputRef.current?.focus();
+
+    setTimeout(() => {
+      setUser({
+        id: 1,
+        name: "Juan Dela Cruz",
+        email: "juan@example.com",
+        role: "student",
+        isActive: true,
+        score: 95,
+      });
+
+      setCourse({
+        id: 1,
+        name: "ITELECT4",
+        units: 3,
+        semester: "1st Semester AY 2026-2027",
+      });
+
+      setSubmission({
+        id: 1,
+        userId: 1,
+        courseId: 1,
+        submittedAt: new Date(),
+      });
+
+      setLoading(false);
+    }, 1000);
   }, []);
 
-  // ======================
-  // Typed onChange
-  // ======================
-
-  const handleSearchChange = (
+  const handleSearch = (
     e: React.ChangeEvent<HTMLInputElement>
-  ): void => {
+  ) => {
     setSearchTerm(e.target.value);
   };
 
-  // ======================
-  // Filter Courses
-  // ======================
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+        <div className="text-xl font-bold text-blue-600 animate-pulse">
+          Loading...
+        </div>
+      </div>
+    );
+  }
 
-  const filteredCourses = courses.filter((course) =>
-    course.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  if (error !== "") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-red-100">
+        <div className="bg-red-500 text-white p-6 rounded-xl shadow-lg">
+          {error}
+        </div>
+      </div>
+    );
+  }
 
-  if (isLoading) {
-    return <h2>Loading...</h2>;
+  if (!user || !course || !submission) {
+    return null;
   }
 
   return (
-    <div>
-      <h1>Student Management System</h1>
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 dark:text-white transition-all p-8">
 
-      <input
-        ref={searchInputRef}
-        type="text"
-        placeholder="Search Course..."
-        value={searchTerm}
-        onChange={handleSearchChange}
-      />
+      <div className="max-w-7xl mx-auto">
 
-      {previousSearch &&
-        previousSearch !== searchTerm && (
-          <p>Previous Search: {previousSearch}</p>
-        )}
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-5xl font-bold">
+            Student Management System
+          </h1>
 
-      <hr />
+          <button
+            onClick={toggleDarkMode}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg"
+          >
+            {darkMode ? "Light Mode" : "Dark Mode"}
+          </button>
+        </div>
 
-      <UserCard user={user} onSelect={setSelectedUser} />
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="Search Course..."
+          value={searchTerm}
+          onChange={handleSearch}
+          className="w-full mb-6 p-3 rounded-lg border border-gray-300 dark:bg-gray-800"
+        />
 
-      {selectedUser && (
-        <p>
-          <strong>Selected User:</strong> {selectedUser.name}
+        <p className="mb-6 text-gray-500">
+          Previous Search: {previousSearch ?? "None"}
         </p>
-      )}
 
-      <button onClick={toggleDetails}>
-        {showDetails ? "Hide Details" : "Show Details"}
-      </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-      {showDetails && (
-        <>
-          <hr />
+          <UserCard
+            user={user}
+            onSelect={setSelectedUser}
+            compact
+          />
 
-          {filteredCourses.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-            />
-          ))}
-
-          <hr />
+          <CourseCard course={course} />
 
           <SubmissionBadge submission={submission} />
-        </>
-      )}
+
+        </div>
+
+        {selectedUser && (
+          <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <h2 className="text-2xl font-bold mb-2">
+              Selected User
+            </h2>
+
+            <p>{selectedUser.name}</p>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
