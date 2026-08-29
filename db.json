@@ -1,0 +1,46 @@
+{
+  "courses": [
+    {
+      "id": "1",
+      "name": "ITELECT4",
+      "units": 3,
+      "semester": "1st Semester AY 2026-2027"
+    },
+    {
+      "id": "2",
+      "name": "CAPSTONE 1",
+      "units": 3,
+      "semester": "1st Semester AY 2026-2027"
+    },
+    {
+      "id": "3",
+      "name": "NETWORKING 2",
+      "units": 3,
+      "semester": "1st Semester AY 2026-2027"
+    },
+    {
+      "id": "4",
+      "name": "WEB SYSTEMS",
+      "units": 3,
+      "semester": "1st Semester AY 2026-2027"
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "name": "Juan Dela Cruz",
+      "email": "juan@example.com",
+      "role": "student",
+      "isActive": true,
+      "score": 95
+    },
+    {
+      "id": "2",
+      "name": "Maria Santos",
+      "email": "maria@example.com",
+      "role": "admin",
+      "isActive": true,
+      "score": 98
+    }
+  ]
+}
