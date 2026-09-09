@@ -1,42 +1,68 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import useAuthStore from "../store/authStore";
 
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+
 function LoginPage() {
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
 
   const login = useAuthStore((state) => state.login);
+
   const navigate = useNavigate();
 
   const handleLogin = () => {
-    if (!name.trim()) return;
+    if (!username.trim()) return;
 
-    login(name);
+    login(username);
+
     navigate("/");
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-900">
-      <div className="w-full max-w-sm rounded-lg bg-gray-800 p-8 shadow-lg">
-        <h1 className="mb-6 text-center text-3xl font-bold text-white">
-          Login
+    <div className="flex items-center justify-center min-h-screen bg-slate-100">
+
+      <div className="w-full max-w-md bg-white rounded-xl shadow-lg border p-8">
+
+        <h1 className="text-3xl font-bold mb-2">
+          Welcome Back
         </h1>
 
-        <input
-          type="text"
-          placeholder="Enter your name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="mb-4 w-full rounded border border-gray-600 bg-gray-700 p-3 text-white"
-        />
+        <p className="text-gray-500 mb-6">
+          Login to continue to CourseMS.
+        </p>
 
-        <button
-          onClick={handleLogin}
-          className="w-full rounded bg-blue-600 py-3 text-white hover:bg-blue-700"
-        >
-          Login
-        </button>
+        <div className="space-y-5">
+
+          <div>
+            <Label htmlFor="username">
+              Username
+            </Label>
+
+            <Input
+              id="username"
+              placeholder="Enter your username"
+              value={username}
+              onChange={(e) =>
+                setUsername(e.target.value)
+              }
+            />
+          </div>
+
+          <Button
+            className="w-full"
+            onClick={handleLogin}
+          >
+            Login
+          </Button>
+
+        </div>
+
       </div>
+
     </div>
   );
 }

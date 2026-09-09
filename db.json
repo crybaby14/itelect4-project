@@ -23,6 +23,12 @@
       "name": "WEB SYSTEMS",
       "units": 3,
       "semester": "1st Semester AY 2026-2027"
+    },
+    {
+      "name": "sopri",
+      "units": 3,
+      "semester": "First Semester",
+      "id": "chT1MVoQvlM"
     }
   ],
   "users": [
@@ -42,5 +48,6 @@
       "isActive": true,
       "score": 98
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

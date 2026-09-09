@@ -15,6 +15,9 @@ export async function getCourses(): Promise<Course[]> {
   return response.json();
 }
 
+/**
+ * Get one course
+ */
 export async function getCourse(id: string): Promise<Course> {
   const response = await fetch(`${API_URL}/courses/${id}`);
 
@@ -44,4 +47,19 @@ export async function createCourse(
   }
 
   return response.json();
+}
+
+/**
+ * Delete a course
+ */
+export async function deleteCourse(
+  id: number
+): Promise<void> {
+  const response = await fetch(`${API_URL}/courses/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete course");
+  }
 }
